@@ -28,7 +28,7 @@
     "nodebb-plugin-emoji": "^5.0.0 || ^6.0.1"
   },
   "dependencies": {
-    "emoji-datasource-apple": "^3.0.0",
+    "emoji-datasource-apple": "^16.0.0",
     "lodash.frompairs": "^4.0.1"
   }
 }
