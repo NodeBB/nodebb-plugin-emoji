@@ -2,6 +2,22 @@ const path = require('path');
 const fromPairs = require('lodash.frompairs');
 const emoji = require('emoji-datasource-google/emoji');
 
+// emoji-datasource 15+ renamed its categories ("Smileys & Emotion", "Food & Drink", ...).
+// Map the new and the old names to the ones the emoji dialog knows (icons, tab order,
+// translations, the hidden skin-tone tab).
+const categoryNames = {
+  'smileys & emotion': 'people',
+  'people & body': 'people',
+  'animals & nature': 'nature',
+  'food & drink': 'food',
+  foods: 'food',
+  activities: 'activity',
+  'travel & places': 'travel',
+  places: 'travel',
+  component: 'modifier',
+  'skin tones': 'modifier',
+};
+
 function defineEmoji(data, callback) {
   const pairs = emoji.filter(e => e.has_img_google).map((e) => {
     const name = e.short_name;
@@ -11,14 +27,13 @@ function defineEmoji(data, callback) {
       .split('-')
       .map(code => String.fromCodePoint(parseInt(code, 16)))
       .join('');
-    let category = e.category.toLowerCase();
-    if (category === 'skin tones') { category = 'modifier'; } else if (category === 'foods') { category = 'food'; } else if (category === 'places') { category = 'travel'; }
+    const category = e.category.toLowerCase();
 
     return [name, {
       aliases,
       ascii,
       character,
-      categories: [category],
+      categories: [categoryNames[category] || category],
       keywords: e.keywords,
       image: e.image,
       sort_order: e.sort_order,
