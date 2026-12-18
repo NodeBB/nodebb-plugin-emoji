@@ -2,6 +2,19 @@ const path = require('path');
 const fromPairs = require('lodash.frompairs');
 const emoji = require('emoji-datasource-google/emoji');
 
+const categories = {
+  'Smileys & Emotion': 'people',
+  'People & Body': 'people',
+  'Animals & Nature': 'nature',
+  'Food & Drink': 'food',
+  Activities: 'activity',
+  'Travel & Places': 'travel',
+  Objects: 'objects',
+  Symbols: 'symbols',
+  Flags: 'flags',
+  Component: 'modifier',
+};
+
 function defineEmoji(data, callback) {
   const pairs = emoji.filter(e => e.has_img_google).map((e) => {
     const name = e.short_name;
@@ -11,14 +24,12 @@ function defineEmoji(data, callback) {
       .split('-')
       .map(code => String.fromCodePoint(parseInt(code, 16)))
       .join('');
-    let category = e.category.toLowerCase();
-    if (category === 'skin tones') { category = 'modifier'; } else if (category === 'foods') { category = 'food'; } else if (category === 'places') { category = 'travel'; }
 
     return [name, {
       aliases,
       ascii,
       character,
-      categories: [category],
+      categories: [categories[e.category] || 'other'],
       keywords: e.keywords,
       image: e.image,
       sort_order: e.sort_order,
