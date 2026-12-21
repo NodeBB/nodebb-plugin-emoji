@@ -96,15 +96,17 @@ export function setOptions(newOptions: ParseOptions): void {
   Object.assign(options, newOptions);
 }
 
+type ParseMode = 'returnChar' | 'returnWhole' | 'notification' | null;
+
 export const buildEmoji = (
   emoji: StoredEmoji,
   whole: string,
-  mode: 'returnChar' | 'returnWhole' | null = null,
+  mode: ParseMode = null,
   onReplace: (e: StoredEmoji, w: string) => void = () => {}
 ): string => {
   onReplace(emoji, whole);
 
-  if (mode === 'returnChar') {
+  if (mode === 'returnChar' || (mode === 'notification' && (emoji.character || !emoji.image))) {
     return emoji.character || whole;
   }
   if (mode === 'returnWhole') {
@@ -118,7 +120,7 @@ export const buildEmoji = (
       class="not-responsive emoji emoji-${escape(emoji.pack)} emoji--${escape(emoji.name)}"
       style="height: 1.4em; width: auto; vertical-align: middle;"
       title="${escape(whole)}"
-      alt="${escape(emoji.character)}"
+      alt="${escape(emoji.character || whole)}"
     />`;
   }
 
@@ -131,7 +133,7 @@ export const buildEmoji = (
 const replaceAscii = (
   str: string,
   { ascii, asciiPattern, table }: MetaCache,
-  mode: 'returnChar' | 'returnWhole' | null,
+  mode: ParseMode,
   onReplace: (e: StoredEmoji, w: string) => void
 ) => str.replace(asciiPattern, (full: string, before: string, text: string) => {
   const emoji = ascii[text] && table[ascii[text]];
@@ -159,7 +161,7 @@ const replaceNative = (
 
 async function parse(
   content: string,
-  mode: 'returnChar' | 'returnWhole' | null = null,
+  mode: ParseMode = null,
   onReplace: (e: StoredEmoji, w: string) => void = () => {}
 ): Promise<string> {
   if (!content) {
@@ -277,7 +279,7 @@ export async function notifications(
     await Promise.all(data.notifications.map(async (n) => {
       if (n && n.bodyShort) {
         // eslint-disable-next-line no-param-reassign
-        n.bodyShort = await parse(n.bodyShort, 'returnChar');
+        n.bodyShort = await parse(n.bodyShort, 'notification');
       }
     }));
   }
